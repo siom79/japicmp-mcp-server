@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.0.6</version>
+    <version>4.2.0</version>
     <relativePath />
   </parent>
 
@@ -25,8 +25,11 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <java.version>25</java.version>
-    <spring-ai.version>1.0.0</spring-ai.version>
-    <japicmp.version>0.26.0</japicmp.version>
+    <spring-ai.version>2.1.0</spring-ai.version>
+    <japicmp.version>0.28.0</japicmp.version>
+    <!-- japicmp versions downloaded by the maven-dependency-plugin and compared in the tests -->
+    <japicmp.test.oldVersion>0.25.0</japicmp.test.oldVersion>
+    <japicmp.test.newVersion>0.26.0</japicmp.test.newVersion>
   </properties>
 
   <dependencyManagement>
@@ -59,12 +62,12 @@
     <dependency>
       <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-runtime</artifactId>
-      <version>2.3.6</version>
+      <version>2.3.9</version>
     </dependency>
     <dependency>
       <groupId>javax.activation</groupId>
       <artifactId>activation</artifactId>
-      <version>1.1</version>
+      <version>1.1.1</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -79,32 +82,32 @@
         <!-- clean lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#clean_Lifecycle -->
         <plugin>
           <artifactId>maven-clean-plugin</artifactId>
-          <version>3.4.0</version>
+          <version>3.5.0</version>
         </plugin>
         <!-- default lifecycle, jar packaging: see https://maven.apache.org/ref/current/maven-core/default-bindings.html#Plugin_bindings_for_jar_packaging -->
         <plugin>
           <artifactId>maven-resources-plugin</artifactId>
-          <version>3.3.1</version>
+          <version>3.5.0</version>
         </plugin>
         <plugin>
           <artifactId>maven-compiler-plugin</artifactId>
-          <version>3.15.0</version>
+          <version>3.16.0</version>
         </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.3.0</version>
+          <version>3.6.1</version>
         </plugin>
         <plugin>
           <artifactId>maven-jar-plugin</artifactId>
-          <version>3.4.2</version>
+          <version>3.5.1</version>
         </plugin>
         <plugin>
           <artifactId>maven-install-plugin</artifactId>
-          <version>3.1.2</version>
+          <version>3.2.0</version>
         </plugin>
         <plugin>
           <artifactId>maven-deploy-plugin</artifactId>
-          <version>3.1.2</version>
+          <version>3.2.0</version>
         </plugin>
         <!-- site lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#site_Lifecycle -->
         <plugin>
@@ -113,12 +116,12 @@
         </plugin>
         <plugin>
           <artifactId>maven-project-info-reports-plugin</artifactId>
-          <version>3.6.1</version>
+          <version>3.9.0</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-release-plugin</artifactId>
-          <version>3.1.1</version>
+          <version>3.3.1</version>
           <configuration>
             <tagNameFormat>v@{project.version}</tagNameFormat>
             <goals>package</goals>
@@ -133,8 +136,20 @@
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <japicmp.test.oldVersion>${japicmp.test.oldVersion}</japicmp.test.oldVersion>
+            <japicmp.test.newVersion>${japicmp.test.newVersion}</japicmp.test.newVersion>
+            <japicmp.test.oldJar>${project.build.directory}/test-jars/japicmp-${japicmp.test.oldVersion}.jar</japicmp.test.oldJar>
+            <japicmp.test.newJar>${project.build.directory}/test-jars/japicmp-${japicmp.test.newVersion}.jar</japicmp.test.newJar>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-dependency-plugin</artifactId>
-        <version>3.8.1</version>
+        <version>3.11.0</version>
         <executions>
           <execution>
             <id>copy-test-jars</id>
@@ -147,18 +162,18 @@
                 <artifactItem>
                   <groupId>com.github.siom79.japicmp</groupId>
                   <artifactId>japicmp</artifactId>
-                  <version>0.25.0</version>
+                  <version>${japicmp.test.oldVersion}</version>
                   <type>jar</type>
                   <outputDirectory>${project.build.directory}/test-jars</outputDirectory>
-                  <destFileName>japicmp-0.25.0.jar</destFileName>
+                  <destFileName>japicmp-${japicmp.test.oldVersion}.jar</destFileName>
                 </artifactItem>
                 <artifactItem>
                   <groupId>com.github.siom79.japicmp</groupId>
                   <artifactId>japicmp</artifactId>
-                  <version>0.26.0</version>
+                  <version>${japicmp.test.newVersion}</version>
                   <type>jar</type>
                   <outputDirectory>${project.build.directory}/test-jars</outputDirectory>
-                  <destFileName>japicmp-0.26.0.jar</destFileName>
+                  <destFileName>japicmp-${japicmp.test.newVersion}.jar</destFileName>
                 </artifactItem>
               </artifactItems>
             </configuration>

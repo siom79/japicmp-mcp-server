@@ -150,9 +150,9 @@ New method in japicmp.util.FileHelper (compatible):
 | Component | Version |
 |-----------|---------|
 | Java | 25 |
-| Spring Boot | 4.0.6 |
-| Spring AI MCP Server | 1.0.0 |
-| japicmp | 0.26.0 |
+| Spring Boot | 4.2.0 |
+| Spring AI MCP Server | 2.1.0 |
+| japicmp | 0.28.0 |
 | Transport | stdio |
 
 ## License
