@@ -11,7 +11,7 @@
 
   <groupId>com.github.siom79.japicmp</groupId>
   <artifactId>japicmp-mcp-server</artifactId>
-  <version>0.0.3-SNAPSHOT</version>
+  <version>0.0.4-SNAPSHOT</version>
 
   <name>japicmp-mcp-server</name>
 
