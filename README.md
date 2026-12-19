@@ -96,6 +96,66 @@ Add the server to your `.mcp.json`:
 
 Then restart your CLI. Both tools will be available automatically.
 
+## Running as HTTP server
+
+Besides stdio, the server can run as an HTTP server (MCP Streamable HTTP transport) so that it can be hosted
+on a server and shared by several clients. Start it with the `http` profile:
+
+```bash
+java -jar japicmp-mcp-server-0.0.5-SNAPSHOT.jar --spring.profiles.active=http
+```
+
+The MCP endpoint is `http://<host>:8080/mcp`. Connect a client with:
+
+```json
+{
+  "mcpServers": {
+    "japicmp": {
+      "type": "http",
+      "url": "https://your-host/mcp"
+    }
+  }
+}
+```
+
+Or build and run the Docker image (after `mvn package`):
+
+```bash
+docker build -t japicmp-mcp-server .
+docker run -p 8080:8080 japicmp-mcp-server
+```
+
+In HTTP mode the tool `compareLocalJars` is disabled, because it would let every client read files of the
+server. The server has no authentication of its own: put it behind a reverse proxy (e.g. nginx or Caddy)
+that terminates TLS and authenticates the clients before you expose it to the internet.
+
+### Caching
+
+Downloaded JARs and generated reports are kept in in-memory [Caffeine](https://github.com/ben-manes/caffeine)
+caches, nothing is written to disk. Released artifacts on Maven Central never change, so a repeated
+comparison is answered from the cache, and a comparison of the same artifacts with other report filters
+reuses the downloaded JARs. The caches are lost on restart.
+
+### Configuration
+
+All settings can be passed as command line arguments (e.g. `--japicmp.cache.jars-max-size=512MB`) or as
+environment variables (e.g. `JAPICMP_CACHE_JARSMAXSIZE=512MB`).
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `server.port` | `8080` | HTTP port (HTTP mode only) |
+| `japicmp.local-jars.enabled` | `true` (`false` in HTTP mode) | Offer the `compareLocalJars` tool |
+| `japicmp.maven-repository-url` | `https://repo1.maven.org/maven2/` | Maven repository the artifacts are downloaded from |
+| `japicmp.max-concurrent-comparisons` | `2` | Number of comparisons running at the same time; further requests wait |
+| `japicmp.download.connect-timeout` | `10s` | Connect timeout for downloads |
+| `japicmp.download.request-timeout` | `60s` | Timeout for a whole download |
+| `japicmp.download.max-jar-size` | `100MB` | Larger artifacts are rejected |
+| `japicmp.cache.jars-max-size` | `256MB` | Maximum total size of the cached JARs |
+| `japicmp.cache.reports-max-entries` | `1000` | Maximum number of cached reports |
+| `japicmp.cache.expire-after-access` | `24h` | Cache entries not used for this long are evicted |
+
+Make sure the JVM has enough heap for the JAR cache plus the comparisons (e.g. `-Xmx1g` for the defaults).
+
 ## Tool reference
 
 ### `compareJavaApi`
@@ -153,7 +213,8 @@ New method in japicmp.util.FileHelper (compatible):
 | Spring Boot | 4.2.0 |
 | Spring AI MCP Server | 2.1.0 |
 | japicmp | 0.28.0 |
-| Transport | stdio |
+| Transport | stdio, Streamable HTTP |
+| Cache | Caffeine (in-memory) |
 
 ## License
 

@@ -3,6 +3,8 @@ spring:
     name: japicmpweb-mcp-server
   main:
     banner-mode: "off"
+    # stdio mode (default): no embedded web server, see application-http.yaml for the HTTP mode
+    web-application-type: none
   ai:
     mcp:
       server:
@@ -10,6 +12,20 @@ spring:
         version: 1.0.0
         type: SYNC
         stdio: true
+
+japicmp:
+  local-jars:
+    enabled: true
+  maven-repository-url: https://repo1.maven.org/maven2/
+  max-concurrent-comparisons: 2
+  download:
+    connect-timeout: 10s
+    request-timeout: 60s
+    max-jar-size: 100MB
+  cache:
+    jars-max-size: 256MB
+    reports-max-entries: 1000
+    expire-after-access: 24h
 
 logging:
   config: classpath:logback-spring.xml
