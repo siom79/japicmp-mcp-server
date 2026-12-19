@@ -18,6 +18,9 @@ japicmp:
     enabled: true
   maven-repository-url: https://repo1.maven.org/maven2/
   max-concurrent-comparisons: 2
+  rate-limit:
+    # per client IP address, HTTP mode only; 0 disables the limit
+    requests-per-minute: 60
   download:
     connect-timeout: 10s
     request-timeout: 60s

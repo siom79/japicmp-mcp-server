@@ -10,8 +10,12 @@ import java.time.Duration;
 public record JApiCmpProperties(
         URI mavenRepositoryUrl,
         int maxConcurrentComparisons,
+        RateLimit rateLimit,
         Download download,
         Cache cache) {
+
+    public record RateLimit(int requestsPerMinute) {
+    }
 
     public record Download(Duration connectTimeout, Duration requestTimeout, DataSize maxJarSize) {
     }
