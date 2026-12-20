@@ -124,10 +124,11 @@ Each release is published as a Docker image (amd64 and arm64) to the
 [GitHub Container Registry](https://github.com/siom79/japicmp-mcp-server/pkgs/container/japicmp-mcp-server):
 
 ```bash
-docker run -p 8080:8080 ghcr.io/siom79/japicmp-mcp-server:latest
+docker run -p 8080:8080 -m 3g ghcr.io/siom79/japicmp-mcp-server:latest
 ```
 
-The image starts the server in HTTP mode with a heap of 1 GB; change it with `-e JDK_JAVA_OPTIONS=-Xmx2g`.
+The image starts the server in HTTP mode. The JVM uses 75% of the container's memory limit (`-m`) as heap,
+without a limit 75% of the host's memory; see [Memory](#memory) for how much it needs.
 Settings (see [Configuration](#configuration)) can be appended as arguments or passed with `-e`.
 
 To build the image yourself:
@@ -135,7 +136,7 @@ To build the image yourself:
 ```bash
 mvn package
 docker build -t japicmp-mcp-server .
-docker run -p 8080:8080 japicmp-mcp-server
+docker run -p 8080:8080 -m 3g japicmp-mcp-server
 ```
 
 In HTTP mode the tool `compareLocalJars` is disabled, because it would let every client read files of the
@@ -156,7 +157,8 @@ reuses the downloaded JARs. The caches are lost on restart.
   slot and are rejected after `japicmp.comparison-queue-timeout` (default `60s`); requests served from the report
   cache do not wait.
 - **Requests per minute** (`japicmp.rate-limit.requests-per-minute`, default `60`, `0` disables it): limit of
-  MCP requests (HTTP POST) per client IP address. Every MCP message counts, so connecting a client uses about
+  MCP requests (HTTP POST) per client: per IPv4 address, and per /64 network for IPv6, because an IPv6 client
+  usually has a whole /64 network to pick addresses from. Every MCP message counts, so connecting a client uses about
   three requests (`initialize`, `notifications/initialized`, `tools/list`) before the first tool call. Requests
   above the limit are rejected with HTTP 429 and a `Retry-After` header.
 
@@ -164,6 +166,16 @@ Behind a reverse proxy all requests come from the proxy's address. Let the proxy
 start the server with `--server.forward-headers-strategy=native`, so that the limit applies per client. Only
 enable this if clients cannot reach the server directly, otherwise they can bypass the limit with a forged
 header.
+
+The rate limit only slows down single clients; it is no protection against many clients or a botnet. For a
+server on the internet, authenticate the clients in the reverse proxy.
+
+### Memory
+
+The heap holds both caches (384 MB with the defaults) plus the running comparisons. A comparison holds both
+JARs (up to 2 × `japicmp.download.max-jar-size`) and japicmp's model of their classes, which needs a multiple of
+the JAR sizes. With the defaults, plan for a heap of about 2 GB (`-Xmx2g`, or `-m 3g` for the Docker image).
+With less memory, lower `japicmp.download.max-jar-size`, `japicmp.max-concurrent-comparisons` or the cache sizes.
 
 ### Browser clients
 
@@ -184,7 +196,7 @@ environment variables (e.g. `JAPICMP_CACHE_JARSMAXSIZE=512MB`).
 | `japicmp.max-concurrent-comparisons` | `2` | Number of comparisons running at the same time; further requests wait |
 | `japicmp.comparison-queue-timeout` | `60s` | How long a request waits for a free comparison slot before it is rejected |
 | `japicmp.allowed-origins` | (none) | Comma-separated origins of web pages that may access the server, e.g. `https://app.example.com` (HTTP mode only) |
-| `japicmp.rate-limit.requests-per-minute` | `60` | MCP requests per minute and client IP address (HTTP mode only); `0` disables the limit |
+| `japicmp.rate-limit.requests-per-minute` | `60` | MCP requests per minute and client (IPv4 address or IPv6 /64 network, HTTP mode only); `0` disables the limit |
 | `japicmp.download.connect-timeout` | `10s` | Connect timeout for downloads |
 | `japicmp.download.request-timeout` | `60s` | Timeout for a whole download |
 | `japicmp.download.max-jar-size` | `100MB` | Larger artifacts are rejected |
@@ -192,7 +204,7 @@ environment variables (e.g. `JAPICMP_CACHE_JARSMAXSIZE=512MB`).
 | `japicmp.cache.reports-max-size` | `128MB` | Maximum total size of the cached reports |
 | `japicmp.cache.expire-after-access` | `24h` | Cache entries not used for this long are evicted |
 
-Make sure the JVM has enough heap for both caches plus the comparisons (e.g. `-Xmx1g` for the defaults).
+Make sure the JVM has enough heap for both caches plus the comparisons, see [Memory](#memory).
 
 ## Tool reference
 

@@ -125,6 +125,14 @@ class HttpServerTest {
     }
 
     @Test
+    void rejectsGroupIdThatWouldRedirectTheDownloadToAnotherHost() {
+        var result = callCompareJavaApi(Map.of("oldGroupId", ".", "oldArtifactId", "internal-host"));
+
+        assertThat(result.isError()).isTrue();
+        assertThat(((McpSchema.TextContent) result.content().getFirst()).text()).contains("Invalid groupId");
+    }
+
+    @Test
     void reportsMissingArtifact() {
         var result = callCompareJavaApi(Map.of("oldVersion", "0.0.1"));
 

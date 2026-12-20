@@ -4,8 +4,8 @@ FROM eclipse-temurin:25-jre
 LABEL org.opencontainers.image.source="https://github.com/siom79/japicmp-mcp-server"
 LABEL org.opencontainers.image.description="japicmp MCP server (Streamable HTTP)"
 
-# Heap for the JAR cache plus the comparisons, override with: docker run -e JDK_JAVA_OPTIONS=-Xmx2g
-ENV JDK_JAVA_OPTIONS="-Xmx1g"
+# The heap follows the container's memory limit (docker run -m 2g), see "Memory" in the README
+ENV JDK_JAVA_OPTIONS="-XX:MaxRAMPercentage=75"
 
 WORKDIR /app
 COPY target/japicmp-mcp-server-*.jar /app/japicmp-mcp-server.jar

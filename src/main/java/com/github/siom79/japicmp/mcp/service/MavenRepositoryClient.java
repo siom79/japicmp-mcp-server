@@ -45,12 +45,20 @@ public class MavenRepositoryClient {
 
     @Cacheable(cacheNames = CacheConfig.JARS, sync = true)
     public byte[] downloadJar(MavenArtifact artifact) {
-        URI url = repositoryUrl.resolve(artifact.jarPath());
+        URI url = jarUrl(artifact);
         log.debug("Downloading {}", url);
         HttpResponse<byte[]> response = send(url);
         requireSuccess(response.statusCode(), url);
         log.debug("Downloaded {} bytes from {}", response.body().length, url);
         return response.body();
+    }
+
+    /**
+     * Appends the path instead of using {@link URI#resolve}, which would read a path starting with "//" as
+     * another host, so the download cannot leave the repository's host even if a coordinate slipped through.
+     */
+    private URI jarUrl(MavenArtifact artifact) {
+        return URI.create(repositoryUrl + artifact.jarPath());
     }
 
     /**
@@ -94,7 +102,7 @@ public class MavenRepositoryClient {
     }
 
     /**
-     * Without the trailing slash, {@link URI#resolve} would replace the last path segment.
+     * The JAR path is appended directly, so the repository URL needs to end with a slash.
      */
     private static URI withTrailingSlash(URI url) {
         return url.toString().endsWith("/") ? url : URI.create(url + "/");

@@ -17,7 +17,8 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Limits the MCP requests (HTTP POST) per minute and client IP address. Long-lived GET streams are not counted.
+ * Limits the MCP requests (HTTP POST) per minute and client (see {@link ClientKey}). Long-lived GET streams are
+ * not counted.
  */
 @Component
 @ConditionalOnWebApplication
@@ -43,7 +44,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         long now = System.nanoTime();
-        TokenBucket bucket = bucketsByClient.get(request.getRemoteAddr(), client -> new TokenBucket(requestsPerMinute, now));
+        String client = ClientKey.of(request.getRemoteAddr());
+        TokenBucket bucket = bucketsByClient.get(client, key -> new TokenBucket(requestsPerMinute, now));
         long nanosUntilAllowed = bucket.acquire(now);
         if (nanosUntilAllowed == 0) {
             chain.doFilter(request, response);

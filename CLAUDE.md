@@ -26,7 +26,7 @@ The repo's `.mcp.json` runs the jar from `target/`, so the `japicmp` MCP tools i
 **One application, two modes.** `application.yaml` configures the default stdio mode (no web server); the `http` profile (`application-http.yaml`) switches to a servlet server with the Streamable HTTP transport. Mode-specific beans are conditional:
 
 - `LocalJarTools` depends on `japicmp.local-jars.enabled`, which is off in HTTP mode because the tool would let every client read the server's files.
-- `RateLimitFilter` exists only in a web application. It counts POSTs per client IP; every MCP message counts, not just tool calls.
+- `RateLimitFilter` exists only in a web application. It counts POSTs per client (`ClientKey`: IPv4 address, IPv6 /64 network); every MCP message counts, not just tool calls.
 - `OriginValidationConfig` exists only in a web application. It rejects requests with an `Origin` header that is not in `japicmp.allowed-origins` (DNS rebinding protection); requests without the header pass.
 
 **In stdio mode stdout is the protocol channel.** Anything else written there corrupts it, which is why the banner is off and `logback-spring.xml` logs to stderr and `/tmp/japicmp-mcp.log`.
@@ -34,9 +34,9 @@ The repo's `.mcp.json` runs the jar from `target/`, so the `japicmp` MCP tools i
 **Request flow:** `tools/*` (the `@Tool` methods) → `ApiComparisonService` → `MavenRepositoryClient` for downloads → japicmp's `JarArchiveComparator` and `MarkdownOutputGenerator`. JARs are handled as `byte[]` in memory and never written to disk.
 
 - A new tool class must be added to the `ToolCallbackProvider` in `JApiCmpMcpConfig`; annotating methods with `@Tool` is not enough.
-- There are two Caffeine caches (`CacheConfig`): `jars`, bounded by total bytes, and `reports`, also bounded by size and keyed by both artifacts and the filter. They rely on `@Cacheable` proxies, so calls from within the same class bypass them. Caching assumes released artifacts are immutable.
+- There are two Caffeine caches (`CacheConfig`): `jars`, bounded by total bytes, and `reports`, also bounded by size and keyed by both artifacts and the filter. They rely on `@Cacheable(sync = true)` proxies, so calls from within the same class bypass them. Caching assumes released artifacts are immutable. The caches are Caffeine `AsyncCache`s that load on virtual threads: a synchronous Caffeine cache would block other keys in the same hash bin during a load that can take minutes.
 - `compareLocalJars` calls `ApiComparisonService.compare` directly and is not cached. The semaphore in `inComparisonSlot` limits parallel comparisons for both tools; report cache hits do not take a slot. `compareJavaApi` also downloads within the slot, so that waiting requests do not hold JARs in memory.
-- `MavenArtifact` validates coordinates because they become segments of the download URL. Keep that check when changing how URLs are built.
+- `MavenArtifact` validates coordinates because they become segments of the download URL: no empty segments, so a groupId like `.` cannot produce a path starting with `//`. `MavenRepositoryClient` appends the path to the repository URL instead of using `URI.resolve`, which would read `//host/...` as another host. Keep both when changing how URLs are built.
 
 **Settings** are bound to the `JApiCmpProperties` record, with defaults only in `application.yaml`. A new setting needs both, plus a row in the README's configuration table.
 
