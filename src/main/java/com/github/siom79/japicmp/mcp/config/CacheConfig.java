@@ -32,13 +32,19 @@ public class CacheConfig {
                 .expireAfterAccess(cache.expireAfterAccess())
                 .build());
         cacheManager.registerCustomCache(REPORTS, Caffeine.newBuilder()
-                .maximumSize(cache.reportsMaxEntries())
+                .maximumWeight(cache.reportsMaxSize().toBytes())
+                .weigher(CacheConfig::byteSize)
                 .expireAfterAccess(cache.expireAfterAccess())
                 .build());
         return cacheManager;
     }
 
     private static int byteSize(Object key, Object value) {
-        return value instanceof byte[] bytes ? bytes.length : 1;
+        return switch (value) {
+            case byte[] bytes -> bytes.length;
+            // a char needs up to two bytes on the heap
+            case String text -> (int) Math.min(Integer.MAX_VALUE, 2L * text.length());
+            default -> 1;
+        };
     }
 }

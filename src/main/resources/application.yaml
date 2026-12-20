@@ -18,6 +18,9 @@ japicmp:
     enabled: true
   maven-repository-url: https://repo1.maven.org/maven2/
   max-concurrent-comparisons: 2
+  comparison-queue-timeout: 60s
+  # origins of web pages that may access the server, HTTP mode only
+  allowed-origins: []
   rate-limit:
     # per client IP address, HTTP mode only; 0 disables the limit
     requests-per-minute: 60
@@ -27,7 +30,7 @@ japicmp:
     max-jar-size: 100MB
   cache:
     jars-max-size: 256MB
-    reports-max-entries: 1000
+    reports-max-size: 128MB
     expire-after-access: 24h
 
 logging:

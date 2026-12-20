@@ -152,8 +152,9 @@ reuses the downloaded JARs. The caches are lost on restart.
 ### Limits
 
 - **Parallel comparisons** (`japicmp.max-concurrent-comparisons`, default `2`): comparisons need a lot of CPU
-  and memory, so only this many run at the same time. Further requests wait for a free slot; requests served
-  from the report cache do not wait.
+  and memory, so only this many run at the same time, including the downloads. Further requests wait for a free
+  slot and are rejected after `japicmp.comparison-queue-timeout` (default `60s`); requests served from the report
+  cache do not wait.
 - **Requests per minute** (`japicmp.rate-limit.requests-per-minute`, default `60`, `0` disables it): limit of
   MCP requests (HTTP POST) per client IP address. Every MCP message counts, so connecting a client uses about
   three requests (`initialize`, `notifications/initialized`, `tools/list`) before the first tool call. Requests
@@ -163,6 +164,12 @@ Behind a reverse proxy all requests come from the proxy's address. Let the proxy
 start the server with `--server.forward-headers-strategy=native`, so that the limit applies per client. Only
 enable this if clients cannot reach the server directly, otherwise they can bypass the limit with a forged
 header.
+
+### Browser clients
+
+Requests with an `Origin` header, i.e. from web pages, are rejected with HTTP 403 unless the origin is listed in
+`japicmp.allowed-origins`. This protects against DNS rebinding attacks. Other MCP clients do not send this header
+and are not affected.
 
 ### Configuration
 
@@ -175,15 +182,17 @@ environment variables (e.g. `JAPICMP_CACHE_JARSMAXSIZE=512MB`).
 | `japicmp.local-jars.enabled` | `true` (`false` in HTTP mode) | Offer the `compareLocalJars` tool |
 | `japicmp.maven-repository-url` | `https://repo1.maven.org/maven2/` | Maven repository the artifacts are downloaded from |
 | `japicmp.max-concurrent-comparisons` | `2` | Number of comparisons running at the same time; further requests wait |
+| `japicmp.comparison-queue-timeout` | `60s` | How long a request waits for a free comparison slot before it is rejected |
+| `japicmp.allowed-origins` | (none) | Comma-separated origins of web pages that may access the server, e.g. `https://app.example.com` (HTTP mode only) |
 | `japicmp.rate-limit.requests-per-minute` | `60` | MCP requests per minute and client IP address (HTTP mode only); `0` disables the limit |
 | `japicmp.download.connect-timeout` | `10s` | Connect timeout for downloads |
 | `japicmp.download.request-timeout` | `60s` | Timeout for a whole download |
 | `japicmp.download.max-jar-size` | `100MB` | Larger artifacts are rejected |
 | `japicmp.cache.jars-max-size` | `256MB` | Maximum total size of the cached JARs |
-| `japicmp.cache.reports-max-entries` | `1000` | Maximum number of cached reports |
+| `japicmp.cache.reports-max-size` | `128MB` | Maximum total size of the cached reports |
 | `japicmp.cache.expire-after-access` | `24h` | Cache entries not used for this long are evicted |
 
-Make sure the JVM has enough heap for the JAR cache plus the comparisons (e.g. `-Xmx1g` for the defaults).
+Make sure the JVM has enough heap for both caches plus the comparisons (e.g. `-Xmx1g` for the defaults).
 
 ## Tool reference
 

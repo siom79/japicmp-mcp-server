@@ -5,11 +5,14 @@ import org.springframework.util.unit.DataSize;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.List;
 
 @ConfigurationProperties("japicmp")
 public record JApiCmpProperties(
         URI mavenRepositoryUrl,
         int maxConcurrentComparisons,
+        Duration comparisonQueueTimeout,
+        List<String> allowedOrigins,
         RateLimit rateLimit,
         Download download,
         Cache cache) {
@@ -20,6 +23,6 @@ public record JApiCmpProperties(
     public record Download(Duration connectTimeout, Duration requestTimeout, DataSize maxJarSize) {
     }
 
-    public record Cache(DataSize jarsMaxSize, long reportsMaxEntries, Duration expireAfterAccess) {
+    public record Cache(DataSize jarsMaxSize, DataSize reportsMaxSize, Duration expireAfterAccess) {
     }
 }
