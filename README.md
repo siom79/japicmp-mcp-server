@@ -118,9 +118,22 @@ The MCP endpoint is `http://<host>:8080/mcp`. Connect a client with:
 }
 ```
 
-Or build and run the Docker image (after `mvn package`):
+### Docker
+
+Each release is published as a Docker image (amd64 and arm64) to the
+[GitHub Container Registry](https://github.com/siom79/japicmp-mcp-server/pkgs/container/japicmp-mcp-server):
 
 ```bash
+docker run -p 8080:8080 ghcr.io/siom79/japicmp-mcp-server:latest
+```
+
+The image starts the server in HTTP mode with a heap of 1 GB; change it with `-e JDK_JAVA_OPTIONS=-Xmx2g`.
+Settings (see [Configuration](#configuration)) can be appended as arguments or passed with `-e`.
+
+To build the image yourself:
+
+```bash
+mvn package
 docker build -t japicmp-mcp-server .
 docker run -p 8080:8080 japicmp-mcp-server
 ```
