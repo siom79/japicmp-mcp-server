@@ -77,7 +77,7 @@ You can download the latest release [here](https://github.com/siom79/japicmp-mcp
 mvn package
 ```
 
-This produces `target/japicmp-mcp-server-0.0.5-SNAPSHOT.jar`.
+This produces `target/japicmp-mcp-server-0.0.6-SNAPSHOT.jar`.
 
 ## Integration with Claude
 
@@ -88,7 +88,7 @@ Add the server to your `.mcp.json`:
   "mcpServers": {
     "japicmp": {
       "command": "java",
-      "args": ["-jar", "/path/to/japicmp-mcp-server-0.0.5-SNAPSHOT.jar"]
+      "args": ["-jar", "/path/to/japicmp-mcp-server-0.0.6-SNAPSHOT.jar"]
     }
   }
 }
@@ -102,7 +102,7 @@ Besides stdio, the server can run as an HTTP server (MCP Streamable HTTP transpo
 on a server and shared by several clients. Start it with the `http` profile:
 
 ```bash
-java -jar japicmp-mcp-server-0.0.5-SNAPSHOT.jar --spring.profiles.active=http
+java -jar japicmp-mcp-server-0.0.6-SNAPSHOT.jar --spring.profiles.active=http
 ```
 
 The MCP endpoint is `http://<host>:8080/mcp`. Connect a client with:
