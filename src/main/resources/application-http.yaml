@@ -1,0 +1,16 @@
+spring:
+  main:
+    web-application-type: servlet
+  ai:
+    mcp:
+      server:
+        stdio: false
+        protocol: STREAMABLE
+
+server:
+  port: 8080
+
+japicmp:
+  local-jars:
+    # would let every client read files of the server
+    enabled: false

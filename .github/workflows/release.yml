@@ -78,3 +78,12 @@ jobs:
           git add -A
           git diff --cached --quiet || git commit -m "update version references to ${NEW}"
           git push origin HEAD
+
+  docker:
+    needs: release
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    with:
+      version: ${{ github.event.inputs.version }}
